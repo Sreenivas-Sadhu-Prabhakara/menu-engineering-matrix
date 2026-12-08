@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Menu engineering matrix · Open MSME</title>
+  <meta name="description" content="Enter each dish's units sold, menu price and plate cost to sort your menu into Stars, Plowhorses, Puzzles and Dogs — with what to promote, reprice, reposition or drop, and where each dish should sit on the menu. Free and browser-only, for cafes and restaurants in India and the Philippines.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Menu engineering matrix · Open MSME">
+  <meta property="og:description" content="Margin times popularity, not taste: find which dishes to promote, reprice, reposition or drop. Data stays in your browser.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">menu engineering</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Food service · India &amp; Philippines</div>
+        <h1>Menu engineering matrix</h1>
+        <p class="lede">Enter how many of each dish you sold, its menu price and its plate cost. Every dish is sorted into Star, Plowhorse, Puzzle or Dog by margin and popularity — with what to promote, reprice, reposition or drop, and where it should sit on the menu.</p>
+        <div class="who">
+          <span class="pill">Cafes, restaurants &amp; cloud kitchens</span>
+          <span class="pill reg">Kasavana &amp; Smith method</span>
+          <span class="pill">Data stays in your browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="card settings" aria-label="Settings">
+        <h2>Settings</h2>
+        <div class="filters">
+          <div class="field grow">
+            <label for="period">Sales period <span class="hint">for the printout</span></label>
+            <input type="text" id="period" maxlength="60" placeholder="e.g. 1–30 November">
+          </div>
+          <div class="field">
+            <label>Currency</label>
+            <div class="seg" role="group" aria-label="Currency">
+              <button type="button" data-cur="INR" aria-pressed="true">₹ INR</button>
+              <button type="button" data-cur="PHP" aria-pressed="false">₱ PHP</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="scope">Compare dishes</label>
+            <select id="scope">
+              <option value="category">Within each section</option>
+              <option value="menu">Across the whole menu</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pop">Popularity factor</label>
+            <div class="inp has-suf"><input type="number" id="pop" min="1" max="100" step="1" inputmode="numeric"><span class="suf">%</span></div>
+          </div>
+          <div class="field">
+            <label for="tax">Tax included in prices <span class="hint">check current rules</span></label>
+            <div class="inp has-suf"><input type="number" id="tax" min="0" max="50" step="any" inputmode="decimal"><span class="suf">%</span></div>
+          </div>
+        </div>
+        <p class="fine">Popularity factor: a dish is popular when its share of units sold is at least this % of an equal share (70% is the usual rule). Tax: if your menu prices <em>include</em> GST or VAT, enter the rate so it is taken out before margins are worked out; leave 0 if your prices exclude tax.</p>
+      </section>
+
+      <section class="card">
+        <div class="reghead">
+          <h2>Dishes</h2>
+          <div class="btnrow tight">
+            <button class="btn primary small" id="add" type="button">Add dish</button>
+            <label class="btn ghost small filebtn">Import CSV<input type="file" id="import" accept=".csv,text/csv"></label>
+            <button class="btn ghost small" id="export" type="button">Export CSV</button>
+            <button class="btn ghost small" id="sample" type="button">Sample menu</button>
+            <button class="btn ghost small danger" id="clear" type="button">Clear all</button>
+          </div>
+        </div>
+        <p class="empty" id="empty">No dishes yet. Add them one by one, import a CSV with columns <code>name, category, units, price, cost</code>, or <button class="linkbtn" id="demo" type="button">load the sample menu</button> to try it.</p>
+        <div class="tablewrap" id="editor" hidden>
+          <table class="breakdown reg editor">
+            <thead><tr><th>Dish</th><th>Section</th><th>Units sold</th><th>Menu price <span class="cursym">₹</span></th><th>Plate cost <span class="cursym">₹</span></th><th><span class="sr">Status</span></th><th><span class="sr">Remove</span></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <datalist id="cats"></datalist>
+        <p class="errors" id="import-msg" aria-live="polite"></p>
+        <p class="errors" id="msg" aria-live="polite"></p>
+        <p class="fine">Units sold: portions sold in the period, from your POS or KOT book. Plate cost: what the ingredients for one portion cost you (recipe cost, including garnish and packaging if you count it).</p>
+      </section>
+
+      <div id="results" hidden>
+        <div class="reghead resultshead">
+          <h2>Results <span class="hint" id="period-out"></span></h2>
+          <div class="btnrow tight noprint">
+            <button class="btn ghost small" id="export-results" type="button">Export results CSV</button>
+            <button class="btn ghost small" id="print" type="button">Print / Save PDF</button>
+          </div>
+        </div>
+        <section class="tiles" id="tiles" aria-label="Headline figures" aria-live="polite"></section>
+        <div id="groups"></div>
+      </div>
+
+      <section class="card legend">
+        <h2>What each class means and what to do</h2>
+        <div class="featgrid">
+          <div class="feat cls-star"><h3><span class="badge cls-star">Star</span> Promote</h3><p>Popular <strong>and</strong> above-average margin. Keep the recipe, portion and plating exactly consistent and give it the best spot in its section. Guests already want it, so a small price rise is least likely to hurt sales here.</p></div>
+          <div class="feat cls-plowhorse"><h3><span class="badge cls-plowhorse">Plowhorse</span> Reprice</h3><p>Popular but below-average margin. Raise the price in small steps, or cut plate cost (portion, recipe, supplier), or pair it with a high-margin side or drink. It sells anyway, so it does not need the best spot. The tool shows the price that would bring it up to the average margin.</p></div>
+          <div class="feat cls-puzzle"><h3><span class="badge cls-puzzle">Puzzle</span> Reposition</h3><p>Good margin but few orders. Move it to a prime spot, rename it or rewrite the description, add a chef's-pick mark, and have staff suggest it. If it still does not move, try a lower price — the margin can take it.</p></div>
+          <div class="feat cls-dog"><h3><span class="badge cls-dog">Dog</span> Drop</h3><p>Few orders and below-average margin. Take it off the menu or replace it — unless a guest group needs it or it uses stock that would otherwise be wasted. If you keep it, rework the recipe or the price.</p></div>
+        </div>
+      </section>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>This is the menu engineering method published by Michael Kasavana and Donald Smith (1982). It looks at two things for every dish in a section, over the same sales period:</p>
+        <p><strong>Contribution margin</strong> — what one portion leaves you after its ingredients: <code>menu price − plate cost</code> (price taken net of tax if your prices include it). A dish's margin is <em>high</em> when it is at least the section's <strong>weighted average margin</strong>: total margin of all dishes ÷ total units sold.</p>
+        <p><strong>Popularity</strong> — the dish's <strong>menu mix</strong>, its share of all units sold in the section. If every one of <em>n</em> dishes sold equally, each would have <code>1 ÷ n</code>. A dish is <em>popular</em> when its share is at least 70% of that equal share (<code>0.7 ÷ n</code>). With 10 dishes, that line is 7% of units sold.</p>
+        <p>High popularity and high margin is a <strong>Star</strong>; high popularity, low margin a <strong>Plowhorse</strong>; low popularity, high margin a <strong>Puzzle</strong>; low on both a <strong>Dog</strong>. Dishes on a line count as high.</p>
+        <p>For Plowhorses and Dogs the tool also works out the <strong>price for average margin</strong>: <code>plate cost + section average margin</code>, tax added back if your prices include it, rounded up to a whole rupee or peso.</p>
+        <p>The <strong>suggested order</strong> puts Stars first, then Puzzles (both have the margin you want guests to see), then Plowhorses, and Dogs last or off the menu. Guests tend to notice the first items in a section and anything boxed or marked, so the leading Star and Puzzle are flagged for a highlight. Eye-movement studies disagree on exactly where guests look first; treat placement as something to test, not a law.</p>
+
+        <details class="assumptions">
+          <summary>Assumptions &amp; limits</summary>
+          <p><strong>Compare like with like.</strong> By default each menu section (breakfast, mains, drinks…) is analysed on its own, because a coffee's margin should not be judged against a thali's. Choose “Across the whole menu” to compare everything together.</p>
+          <p>Margin here is <strong>food cost only</strong>. Labour, gas, rent and delivery-app commission are not in the plate cost unless you put them there.</p>
+          <p>All money is held as whole paise or centavos, and every high/low decision is an exact integer comparison, so a dish never changes class because of rounding. Shares and averages on screen are rounded to two decimals for display.</p>
+          <p>A section where nothing sold cannot be classified. A section with one dish always shows it as a Star.</p>
+          <p>Switching ₹ / ₱ changes the symbol only; nothing is converted.</p>
+        </details>
+
+        <div class="note">Your dishes and settings are saved in this browser only (localStorage) — nothing is uploaded. Clearing browser data deletes them, so export a CSV to keep a copy.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/menu-engineering-matrix">Source</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/menu.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

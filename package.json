@@ -1,0 +1,6 @@
+{
+  "name": "menu-engineering-matrix",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}
